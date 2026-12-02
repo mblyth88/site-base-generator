@@ -1,5 +1,8 @@
 # Changelog
 
+## v59 · 3 Dec 2026
+- Optional "Refine with LiDAR" step after a run: drop the ELVIS point-cloud download (QLD classified LAS, CC BY 4.0) and the tool finds power poles (crossarm-height returns), joins road-reserve poles into inferred overhead lines on V-SERV-ELEC-POLE / V-SERV-ELEC_OVHD, warns when a line is within 5 m of the site, and rebuilds the DXF, sheet and JSON. Not Energex data. The panel names the tile(s) and opens ELVIS with the site box drawn. JSON schema 1.10 adds existing.oh_power_lidar.
+
 ## v58 · 27 Nov 2026
 - Seqwater trunk mains and easements (Seqwater Network and Easement data, hosted in data/seqwater/): heavy main line, red dashed easements, red boxed labels at twice the service text size, and a warning when a main or easement is within 10 m of the site (Seqwater consent is needed for works within 5 m). JSON schema 1.9 adds existing.seqwater.
 

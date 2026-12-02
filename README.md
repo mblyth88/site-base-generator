@@ -6,3 +6,6 @@ Live: https://mblyth88.github.io/site-base-generator/
 
 ## Data in this repo
 `data/seqwater/` holds Seqwater's published "Network and Easement" data (trunk mains and easements), tiled for the tool. Seqwater provides it for general information and early planning or design purposes only; alignments are approximate and works near Seqwater assets need Seqwater's consent. Property addresses in the source data are not included. Refresh it when Seqwater publishes a new release.
+
+## Refine with LiDAR (optional)
+After a normal run, the "Refine with LiDAR" panel lists the 1 km QLD LiDAR tile(s) for the site and opens ELVIS (elevation.fsdf.org.au) with the site box drawn. Order the newest QLD Government point cloud (AHD), download it from the emailed link and drop the zip on the panel. The tool reads the point cloud in the browser (nothing is uploaded) and adds power poles and inferred overhead lines. These come from the State of Queensland's LiDAR (CC BY 4.0), not from Energex data: they may include streetlight poles, can miss poles under trees, and must be confirmed by BYDA and on site.
