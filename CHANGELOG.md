@@ -1,5 +1,8 @@
 # Changelog
 
+## v60 · 3 Dec 2026
+- Layout: the PDF / PNG / dpi / JSON / DXF buttons moved to their own OUTPUTS panel at the bottom of the page; the status text beside Generate is green while working and grey once done; the ELVIS link is yellow so it reads on the dark panel.
+
 ## v59 · 3 Dec 2026
 - Optional "Refine with LiDAR" step after a run: drop the ELVIS point-cloud download (QLD classified LAS, CC BY 4.0) and the tool finds power poles (crossarm-height returns), joins road-reserve poles into inferred overhead lines on V-SERV-ELEC-POLE / V-SERV-ELEC_OVHD, warns when a line is within 5 m of the site, and rebuilds the DXF, sheet and JSON. Not Energex data. The panel names the tile(s) and opens ELVIS with the site box drawn. JSON schema 1.10 adds existing.oh_power_lidar.
 
