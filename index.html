@@ -584,7 +584,7 @@ window.MelioraGIS = async function (o) {
   { const nF = (G.fetchFail || []).length;
     const FQ = async (url, flds, o3) => ((await q(url, flds, o3)).features || []).filter(f => f.geometry && f.geometry.rings && f.geometry.rings.length);
     const add = (fs, type, lab, rank) => { for (const f of fs) { const a = f.attributes || {}, L = lab(a); if (!L) continue; const T = typeof type === 'function' ? type(a) : type; if (!T) continue;
-      D.FLOOD.push({ type: T, label: String(L).replace(/flood planning area/i, 'FPA').trim(), rank: Math.max(0, Math.min(1, rank(a))), rings: f.geometry.rings }) } };
+      D.FLOOD.push({ type: T, label: String(L).replace(/(waterway|river) flood planning area/i, '$1 FPA').trim(), rank: Math.max(0, Math.min(1, rank(a))), rings: f.geometry.rings }) } };
     const fpa = s => { const m = /(\d)\s*([ab])?\s*$/i.exec(String(s || '')); const n = m ? +m[1] - (m[2] && /a/i.test(m[2]) ? 0.25 : 0) : 3; return (6 - n) / 5 };   // FPA 1 = most often flooded; 2a above 2b
     const sev = s => /extreme/i.test(s) ? 1 : /high/i.test(s) ? 0.85 : /medium|moderate/i.test(s) ? 0.6 : /very low/i.test(s) ? 0.2 : /low/i.test(s) ? 0.35 : 0.4;
     const mbr = a => { const s = a.OVL2_DESC || ''; return /balance/i.test(s) ? 0.2 : /risk/i.test(s) ? sev(s) : 0.4 };
