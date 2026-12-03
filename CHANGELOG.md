@@ -1,5 +1,8 @@
 # Changelog
 
+## v66 · 4 Dec 2026
+- PDF / PNG plan turns to suit the lot ("Align to lot", on by default): when the lot is more than ~8° off the page axes the plan is rotated so its long edge runs along or up the page, if that plots at the same or a larger scale; text, aerial and north point turn with it (the DXF stays in true MGA).
+
 ## v65 · 4 Dec 2026
 - Servicing feasibility box (bottom right of the PDF / PNG): stormwater LPOD (kerb discharge vs falls away, fill needed, usable lines behind, council pits low enough) and gravity sewer (nearest main, depth, spare fall at 1:60 with 600 mm cover). Indicative desktop check from LiDAR and open data. JSON schema 1.12 adds site.feasibility and summary stormwater_verdict / sewer_verdict.
 
