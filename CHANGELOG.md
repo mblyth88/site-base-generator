@@ -1,5 +1,8 @@
 # Changelog
 
+## v65 · 4 Dec 2026
+- Servicing feasibility box (bottom right of the PDF / PNG): stormwater LPOD (kerb discharge vs falls away, fill needed, usable lines behind, council pits low enough) and gravity sewer (nearest main, depth, spare fall at 1:60 with 600 mm cover). Indicative desktop check from LiDAR and open data. JSON schema 1.12 adds site.feasibility and summary stormwater_verdict / sewer_verdict.
+
 ## v64 · 3 Dec 2026
 - Contours over the aerial: light grey up to 70 % aerial transparency, switching straight to the normal greys above 70 % (and with no aerial).
 
