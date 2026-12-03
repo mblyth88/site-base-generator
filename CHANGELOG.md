@@ -1,5 +1,8 @@
 # Changelog
 
+## v63 · 3 Dec 2026
+- Contours over the aerial: no more yellow. At 0 % transparency (dark photo) contour lines are very light grey, darkening to dark grey at 20 %; above 20 % they are the normal greys, as with no aerial. Labels unchanged (dark on a white knock-out).
+
 ## v62 · 3 Dec 2026
 - Three average-fall arrows spread along the lot's long dimension (each kept clear of the lot labels); with the aerial on, contours on the PDF / PNG shift from grey to yellow as the aerial transparency goes up (0 % grey, 90 % full yellow). JSON site.fall_arrow.arrows lists the arrow positions.
 
