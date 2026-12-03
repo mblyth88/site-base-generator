@@ -1,5 +1,8 @@
 # Changelog
 
+## v61 · 3 Dec 2026
+- Minor contours dashed and major contour labels twice the size in bold; one blue average-fall arrow in the site (LiDAR plane fit, grade % along it, kept clear of the lot labels); unformed road reserves beside the site are labelled and frontages take the DCDB road name (the west frontage of 78-80 Johnston St, Bellbird Park was missing / named Johnston St); new Aerial tick box and Transparency slider put the QLD aerial under the PDF / PNG. JSON schema 1.11 adds site.unformed_road_frontages, site.fall_arrow and frontages[].formed.
+
 ## v60 · 3 Dec 2026
 - Layout: the PDF / PNG / dpi / JSON / DXF buttons moved to their own OUTPUTS panel at the bottom of the page; the status text beside Generate is green while working and grey once done; the ELVIS link is yellow so it reads on the dark panel.
 
