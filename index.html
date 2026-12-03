@@ -2455,10 +2455,9 @@ const SHEET = (() => {
     if (l === 'V-BNDY_RL') return { c: '#1f2429', w: 0.15, halo: '#e4e7eb', haloStroke: '#8b929a', bold: 1 };
     if (l === 'V-BNDY_ADJC_TEXT_030') return { c: '#595f68', w: 0.15 };
     // Contours are context, not content: greyscale and light so the services read over them.
-    // v64 (Mitch, 3 Dec): with the aerial on, contour lines are light grey while the photo is strong (transparency
-    // below 50 %), blend to the normal greys between 50 % and 60 %, and stay normal from 60 % up (and with no aerial).
-    const cy = (grey, light) => { const A = window.G && G.sheetAerial, f = A ? (A.fade || 0) : 1; if (f >= 0.6) return grey;
-      const t = f <= 0.5 ? 0 : (f - 0.5) / 0.1, a = rgb(light), b = rgb(grey); return '#' + a.map((v, i) => Math.round((v + (b[i] - v) * t) * 255).toString(16).padStart(2, '0')).join('') };
+    // v64 (Mitch, 3 Dec): with the aerial on, contour lines are light grey up to 70 % transparency (the photo is
+    // strong enough to swallow the normal greys) and switch straight to the normal greys above 70 % (and with no aerial).
+    const cy = (grey, light) => { const A = window.G && G.sheetAerial; return A && (A.fade || 0) <= 0.7 + 1e-9 ? light : grey };
     if (l === 'V-CONT_MAJR') return { c: cy('#9ba1a8', '#f1f3f5'), w: 0.18 };
     if (l === 'V-CONT_MINR') return { c: cy('#c4c9cf', '#e3e6e9'), w: 0.09, d: [1.2, 0.8] };   // v61: minor contours dashed
     if (l === 'V-CONT_LABL') return { c: '#6b7279', w: 0.13, halo: 1, bold: 1 };   // v61: twice the size, bold
