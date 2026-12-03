@@ -1,5 +1,8 @@
 # Changelog
 
+## v67 · 4 Dec 2026
+- Flood overlays: new "Flood" tick box with its own transparency slider shades the council flood, overland flow and storm tide overlays on the PDF / PNG (BCC, MBRC, Logan, Redland, Sunshine Coast, Ipswich via the ePlan relay; darker = higher risk). The site is always checked against them: a FLOOD / OVERLAND FLOW row in the feasibility box, a warning note when the site is in an overlay, and JSON schema 1.13 adds site.flood and summary.flood_verdict.
+
 ## v66 · 4 Dec 2026
 - PDF / PNG plan turns to suit the lot ("Align to lot", on by default): when the lot is more than ~8° off the page axes the plan is rotated so its long edge runs along or up the page, if that plots at the same or a larger scale; text, aerial and north point turn with it (the DXF stays in true MGA).
 
