@@ -1,5 +1,8 @@
 # Changelog
 
+## v64 · 3 Dec 2026
+- Contours over the aerial: light grey up to 70 % aerial transparency, switching straight to the normal greys above 70 % (and with no aerial).
+
 ## v63 · 3 Dec 2026
 - Contours over the aerial: no more yellow. At 0 % transparency (dark photo) contour lines are very light grey, darkening to dark grey at 20 %; above 20 % they are the normal greys, as with no aerial. Labels unchanged (dark on a white knock-out).
 
