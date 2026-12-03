@@ -1,5 +1,8 @@
 # Changelog
 
+## v62 · 3 Dec 2026
+- Three average-fall arrows spread along the lot's long dimension (each kept clear of the lot labels); with the aerial on, contours on the PDF / PNG shift from grey to yellow as the aerial transparency goes up (0 % grey, 90 % full yellow). JSON site.fall_arrow.arrows lists the arrow positions.
+
 ## v61 · 3 Dec 2026
 - Minor contours dashed and major contour labels twice the size in bold; one blue average-fall arrow in the site (LiDAR plane fit, grade % along it, kept clear of the lot labels); unformed road reserves beside the site are labelled and frontages take the DCDB road name (the west frontage of 78-80 Johnston St, Bellbird Park was missing / named Johnston St); new Aerial tick box and Transparency slider put the QLD aerial under the PDF / PNG. JSON schema 1.11 adds site.unformed_road_frontages, site.fall_arrow and frontages[].formed.
 
