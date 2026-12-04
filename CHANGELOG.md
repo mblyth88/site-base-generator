@@ -1,5 +1,8 @@
 # Changelog
 
+## v68 · 5 Dec 2026
+- Buildings on the subject site now come from the state's LiDAR building outlines (DoR, newest LiDAR project) instead of the aerial colour trace; neighbours stay on the aerial trace. The aerial still checks the site: a roof on the aerial that the LiDAR doesn't have (built / extended since) is kept and drawn dashed orange on V-MISC_BLDG_ROOF_CHK with a CHECK note, and LiDAR buildings with little roof under them on the aerial are noted. JSON schema 1.14: per-building source, LiDAR capture, roof-top / ground RL and height; site.building_outlines.
+
 ## v67.1 · 5 Dec 2026
 - LiDAR refine now accepts compressed LAZ tiles (some ELVIS projects, e.g. Brisbane 2019, only offer LAZ) as well as LAS - decoded in the browser with laz-perf (LASzip in WebAssembly), loaded from jsDelivr the first time a LAZ is dropped.
 
