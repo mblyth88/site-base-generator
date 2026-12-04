@@ -1,5 +1,8 @@
 # Changelog
 
+## v69 · 5 Dec 2026
+- New SITE CHECK PDF output: one A4 page for the inspector - the plan cropped round the site (with scale bar and north point, using the same aerial / flood / align choices), the desktop findings (stormwater, sewer, flood, levels, frontage, buildings, power) and a tick-box checklist built from what the run found, plus notes lines.
+
 ## v68 · 5 Dec 2026
 - Buildings on the subject site now come from the state's LiDAR building outlines (DoR, newest LiDAR project) instead of the aerial colour trace; neighbours stay on the aerial trace. The aerial still checks the site: a roof on the aerial that the LiDAR doesn't have (built / extended since) is kept and drawn dashed orange on V-MISC_BLDG_ROOF_CHK with a CHECK note, and LiDAR buildings with little roof under them on the aerial are noted. JSON schema 1.14: per-building source, LiDAR capture, roof-top / ground RL and height; site.building_outlines.
 
