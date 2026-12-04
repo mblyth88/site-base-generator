@@ -1,5 +1,8 @@
 # Changelog
 
+## v70 · 5 Dec 2026
+- Kerbs checked against the LiDAR: the 0.5 m ground DEM (no cars, no canopy) gives the gutter line across every frontage run, calibrated per run to the aerial where both read cleanly. It places the kerb where the aerial is weak (trees, shadow, parked cars) and flags runs where the two disagree by more than 0.6 m. JSON schema 1.15: roads kerbs.lidar_check.
+
 ## v69 · 5 Dec 2026
 - New SITE CHECK PDF output: one A4 page for the inspector - the plan cropped round the site (with scale bar and north point, using the same aerial / flood / align choices), the desktop findings (stormwater, sewer, flood, levels, frontage, buildings, power) and a tick-box checklist built from what the run found, plus notes lines.
 
