@@ -1,5 +1,8 @@
 # Changelog
 
+## v67.1 · 5 Dec 2026
+- LiDAR refine now accepts compressed LAZ tiles (some ELVIS projects, e.g. Brisbane 2019, only offer LAZ) as well as LAS - decoded in the browser with laz-perf (LASzip in WebAssembly), loaded from jsDelivr the first time a LAZ is dropped.
+
 ## v67 · 4 Dec 2026
 - Flood overlays: new "Flood" tick box with its own transparency slider shades the council flood, overland flow and storm tide overlays on the PDF / PNG (BCC, MBRC, Logan, Redland, Sunshine Coast, Ipswich via the ePlan relay; darker = higher risk). The site is always checked against them: a FLOOD / OVERLAND FLOW row in the feasibility box, a warning note when the site is in an overlay, and JSON schema 1.13 adds site.flood and summary.flood_verdict.
 
