@@ -1,5 +1,8 @@
 # Changelog
 
+## v71 · 7 Dec 2026
+- Collard St feedback: neighbouring buildings now also use the LiDAR outlines (the aerial roofs lean 1-2 m, the colour trace was poor), existing contours always grey on the sheet and in the preview, the preview shows LiDAR poles / O/H lines so it updates after a point cloud is added, and LiDAR refine now names every tile the site needs, keeps tiles dropped one after another, and warns when the site or plan area isn't covered.
+
 ## v70 · 5 Dec 2026
 - Kerbs checked against the LiDAR: the 0.5 m ground DEM (no cars, no canopy) gives the gutter line across every frontage run, calibrated per run to the aerial where both read cleanly. It places the kerb where the aerial is weak (trees, shadow, parked cars) and flags runs where the two disagree by more than 0.6 m. JSON schema 1.15: roads kerbs.lidar_check.
 
