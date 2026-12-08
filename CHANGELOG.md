@@ -1,5 +1,8 @@
 # Changelog
 
+## v71.1 · 8 Dec 2026
+- Fix: the PDF / PNG sheet failed in the headless SITEBASE CLI since v66 ("document.getElementById is not a function" - the Align-to-lot lookup). Page lookups in the sheet code are now guarded; headless runs default to align on, or set G.sheetAlign.
+
 ## v71 · 7 Dec 2026
 - Collard St feedback: neighbouring buildings now also use the LiDAR outlines (the aerial roofs lean 1-2 m, the colour trace was poor), existing contours always grey on the sheet and in the preview, the preview shows LiDAR poles / O/H lines so it updates after a point cloud is added, and LiDAR refine now names every tile the site needs, keeps tiles dropped one after another, and warns when the site or plan area isn't covered.
 
