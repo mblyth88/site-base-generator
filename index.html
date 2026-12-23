@@ -2415,6 +2415,27 @@ window.MelioraGIS = async function (o) {
       for (let i = 0; i < st.length; i++) { const x = st[i]; if (x.state === 'yes') { (run = run || []).push(x); continue } if (run && st[i + 1] && st[i + 1].state === 'yes') { run.push(x); continue } flush() } flush();
       F.crossover_check = crossovers.length > n0 ? 'found' : (nU / Math.max(1, st.length) > 0.5 ? 'mostly_hidden - tree canopy or shadow over the verge' : 'none_seen') });
     crossovers.sort((x, y) => (y.on_primary_frontage - x.on_primary_frontage) || (y.width_m - x.width_m));
+    // v72.1: the neighbours' crossovers too, for the 3D view's concrete. Same per-station test along every other lot's
+    // road-facing boundary (outside is not a lot, and the traced kerb is 1.2-10 m out), kept only when confident:
+    // a 2.4-9 m run that is at least 80 % clearly hard-surface stations with nothing hidden by canopy or shadow.
+    G.xoNb = [];
+    try { for (const ft of LOTS) { if (SUBJ.has(ft.attributes.lotplan)) continue;
+      for (const ring of ft.geometry.rings) for (let e = 0; e + 1 < ring.length; e++) { const a = ring[e], b = ring[e + 1], L2 = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L2 < 2.4) continue;
+        const u = [(b[0] - a[0]) / L2, (b[1] - a[1]) / L2], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let n = [u[1], -u[0]];
+        const inL = q => { const k = toPix(q); return k >= 0 && lot[k] === 1 }; if (inL([mid[0] + n[0] * 0.8, mid[1] + n[1] * 0.8])) n = [-n[0], -n[1]]; if (inL([mid[0] + n[0] * 0.8, mid[1] + n[1] * 0.8])) continue;
+        const km = rayHit(mid, n, lok, 10); if (km == null || km < 1.2) continue;
+        const st = [];
+        for (let t = 0.125; t < L2; t += 0.25) { const o = [a[0] + u[0] * t, a[1] + u[1] * t], kd = rayHit(o, n, lok, 10); let state = 'unknown', cf = 0;
+          if (kd != null && kd >= 1.2) { let c = 0, a2 = 0, v = 0, unk = 0, tot = 0; for (let d = 0.4; d <= kd - 0.3; d += 0.1) { const k = toPix([o[0] + n[0] * d, o[1] + n[1] * d]); if (k < 0 || lot[k]) continue; tot++; const cc = vcls(k); if ((treeZ && treeZ[k]) || cc === 'D' || cc === 'S') unk++; else if (cc === 'C') c++; else if (cc === 'A') a2++; else v++ }
+            const kn = tot - unk; if (tot && kn / tot >= 0.9) { state = (c + a2) / kn >= 0.7 && v / kn <= 0.2 ? 'yes' : 'no'; cf = c / kn } }
+          st.push({ o, kd, state, cf }) }
+        const nY = st.filter(x => x.state === 'yes').length, nK = st.filter(x => x.state !== 'unknown').length; if (nK > 8 && nY / nK > 0.5) continue;   // a paved verge, not a crossover
+        let run = null; const flush = () => { if (run) { const ys = run.filter(x => x.state === 'yes'), w = run.length * 0.25;
+            if (w >= 2.4 && w <= 9 && ys.length / run.length >= 0.8 && !run.some(x => x.state === 'unknown')) { const m = run[run.length >> 1], dep = ys.map(x => x.kd).sort((p, q) => p - q)[ys.length >> 1];
+              G.xoNb.push({ from: pt(run[0].o), to: pt(run[run.length - 1].o), centre: pt(m.o), kerb_point: pt([m.o[0] + n[0] * dep, m.o[1] + n[1] * dep]), width_m: r2(w), confidence: r2(ys.length / run.length), concrete_fraction: r2(ys.reduce((t, x) => t + x.cf, 0) / ys.length) }) } } run = null };
+        for (let i = 0; i < st.length; i++) { const x = st[i]; if (x.state === 'yes') { (run = run || []).push(x); continue } if (run && st[i + 1] && st[i + 1].state === 'yes' && x.state === 'no') { run.push(x); continue } flush() } flush() } } }
+    catch (e) { G.xoNb = [] }
+
     // frontage and road reserve
     let frontage = null;
     if (fr) { const fm = [fr.a[0] + fr.u[0] * fr.L / 2, fr.a[1] + fr.u[1] * fr.L / 2]; let reserve = null;
@@ -3744,7 +3765,9 @@ window.MelioraView3D = (() => {
       verge: lawn('#628f33', GR), lot: lawn('#6a9638', GR), other: lawn('#8a9a57', ['#7c8f45', '#97a564', '#66803a', '#b0ad6f']),
       batter: tex('#6a4a33', g => { speck(g, 5000, ['#4d3424', '#86603f', '#a07a52', '#3b2a1d'], 9); blades(g, 2200, GR, 18) }),
       wall: tex('#b4aea3', g => { speck(g, 9000, ['#d4cfc4', '#8c867c', '#a39d92'], 3); g.fillStyle = '#6f6a62'; for (let y = 0; y < 512; y += 51) g.fillRect(0, y, 512, 5); for (let x = 0; x < 512; x += 256) g.fillRect(x, 0, 14, 512) }),
-      render: tex('#e9e2d5', g => speck(g, 14000, ['#f5efe4', '#d5cdbd'], 2)),
+      // v72.1: sand-finish render - soft trowel mottling, fine grit, faint float arcs and a darker base course
+      render: tex('#f3eee5', g => { blotch(g, 60, 'rgba(255,255,255,.25)', 70); blotch(g, 40, 'rgba(160,148,125,.07)', 60); speck(g, 20000, ['rgba(255,255,255,.4)', 'rgba(140,130,112,.12)', 'rgba(222,214,200,.5)'], 1.4);
+        g.lineWidth = 1.2; for (let i = 0; i < 260; i++) { const x = rnd() * 512, y = rnd() * 512, r = 18 + rnd() * 40, a0 = rnd() * 6.28; g.strokeStyle = rnd() < 0.5 ? 'rgba(255,255,255,.18)' : 'rgba(120,110,95,.07)'; g.beginPath(); g.arc(x, y, r, a0, a0 + 0.6 + rnd() * 0.9); g.stroke() } }),
       roof: tex('#4a5560', g => { for (let x = 0; x < 512; x += 32) { const q = g.createLinearGradient(x, 0, x + 32, 0); q.addColorStop(0, '#3a434d'); q.addColorStop(.5, '#6b7885'); q.addColorStop(1, '#3a434d'); g.fillStyle = q; g.fillRect(x, 0, 32, 512) } }) };
     const SCALE = { road: 4, kerb: 1.5, drive: 3, verge: 3, lot: 3, other: 5, batter: 2.5, wall: 2, render: 2, roof: 2.4 };
     function uvs(g, s) { const p = g.attributes.position, n = g.attributes.normal, u = [];
@@ -3785,11 +3808,63 @@ window.MelioraView3D = (() => {
     }
     function build() {
       bld.clear();
-      for (const b of D.bld) { const f = b.r, z = f.map(p => zg(...p)), low = Math.min(...z) - 0.2, top = z.reduce((a, c) => a + c, 0) / z.length + b.h, walls = [];
-        f.forEach((a, i) => { const c = f[(i + 1) % f.length]; walls.push(V(...a, low), V(...c, low), V(...c, top), V(...a, low), V(...c, top), V(...a, top)); line([V(...a, top + 0.02), V(...c, top + 0.02)], 0x2d343c, bld) });
-        const cap = T.ShapeUtils.triangulateShape(f.map(p => new T.Vector2(...p)), []).flatMap(t => t.map(i => V(...f[i], top)));
-        for (const [tri, k] of [[walls, 'render'], [cap, 'roof']]) { if (!tri.length) continue; const m = new T.Mesh(uvs(geo(tri), SCALE[k]), skin(k)); m.castShadow = m.receiveShadow = true;
-          if (!b.s && k === 'roof') { m.material.color.set(0xffffff); m.material.emissive.set(0x555a60) } bld.add(m) } }
+      // v72.1: pitched roofs, windows and rendered walls (auto-generated - indicative only).
+      // Roof: the squared footprint is covered with its largest rectangles (in the building's own axes) and each gets a
+      // hip roof with a 450 mm eave; together they read as one roof (L and T shapes). The LiDAR height sets the ridge;
+      // pitch 22.5 deg, or 10 deg for a low shed. A footprint that won't square up keeps a flat roof.
+      const PITCH = 22.5 * Math.PI / 180, OH = 0.45, TINT = [0xffffff, 0xf6eedf, 0xebe7df, 0xf2e5d0, 0xe4e8ea, 0xf7f0e8], glass = [], frame = [];
+      const axisOf = f => { let sx = 0, sy = 0; f.forEach((a, i) => { const c = f[(i + 1) % f.length], dx = c[0] - a[0], dy = c[1] - a[1], L = Math.hypot(dx, dy), t = Math.atan2(dy, dx); sx += L * Math.cos(4 * t); sy += L * Math.sin(4 * t) }); return Math.atan2(sy, sx) / 4 };
+      const areaOf = f => { let A = 0; f.forEach((a, i) => { const c = f[(i + 1) % f.length]; A += a[0] * c[1] - c[0] * a[1] }); return A / 2 };
+      function cover(f, th) {   // maximal rectangles over the footprint, in local (rotated) coordinates
+        const cs = Math.cos(th), sn = Math.sin(th), loc = f.map(p => [p[0] * cs + p[1] * sn, -p[0] * sn + p[1] * cs]);
+        const clus = vs => { const o = []; vs.slice().sort((a, b) => a - b).forEach(v => { const l = o[o.length - 1]; if (l && v - l.v[l.v.length - 1] < 0.35) l.v.push(v); else o.push({ v: [v] }) }); return o.map(c => c.v.reduce((a, b) => a + b, 0) / c.v.length) };
+        const xs = clus(loc.map(p => p[0])), ys = clus(loc.map(p => p[1])); if (xs.length > 14 || ys.length > 14 || xs.length < 2 || ys.length < 2) return null;
+        const nx = xs.length - 1, ny = ys.length - 1, inside = [];
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) inside[j * nx + i] = inPoly((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2, loc);
+        const fill = inside.reduce((t, v, k) => t + (v ? (xs[k % nx + 1] - xs[k % nx]) * (ys[(k / nx | 0) + 1] - ys[k / nx | 0]) : 0), 0);
+        if (Math.abs(fill - Math.abs(areaOf(loc))) > 0.12 * Math.abs(areaOf(loc))) return null;   // not square enough to rebuild
+        const ok = (i0, i1, j0, j1) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (!inside[j * nx + i]) return false; return true };
+        const cov = [], out = [];
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (!inside[j * nx + i] || cov[j * nx + i]) continue; let best = null;
+          for (const xf of [1, 0]) { let i0 = i, i1 = i, j0 = j, j1 = j;
+            const ex = () => { while (i0 > 0 && ok(i0 - 1, i0 - 1, j0, j1)) i0--; while (i1 < nx - 1 && ok(i1 + 1, i1 + 1, j0, j1)) i1++ };
+            const ey = () => { while (j0 > 0 && ok(i0, i1, j0 - 1, j0 - 1)) j0--; while (j1 < ny - 1 && ok(i0, i1, j1 + 1, j1 + 1)) j1++ };
+            if (xf) { ex(); ey() } else { ey(); ex() } const A = (xs[i1 + 1] - xs[i0]) * (ys[j1 + 1] - ys[j0]); if (!best || A > best.A) best = { i0, i1, j0, j1, A } }
+          for (let jj = best.j0; jj <= best.j1; jj++) for (let ii = best.i0; ii <= best.i1; ii++) cov[jj * nx + ii] = 1;
+          out.push({ x0: xs[best.i0], x1: xs[best.i1 + 1], y0: ys[best.j0], y1: ys[best.j1 + 1], A: best.A }) }
+        return { cs, sn, rects: out } }
+      const quad = (arr, a, b, c, d) => arr.push(a, b, c, a, c, d);
+      D.bld.forEach((b, bi) => { const f = b.r, z = f.map(p => zg(...p)), low = Math.min(...z) - 0.2, zav = z.reduce((a, c) => a + c, 0) / z.length, zmax = Math.max(...z), top = zav + b.h;
+        const th = axisOf(f), C = cover(f, th), pitch = b.h >= 4 ? PITCH : 10 * Math.PI / 180, roof = [];
+        let eave = top;
+        if (C && C.rects.length) { const big = C.rects.reduce((p, q) => q.A > p.A ? q : p), rise = (Math.min(big.x1 - big.x0, big.y1 - big.y0) / 2) * Math.tan(pitch);
+          eave = Math.max(zmax + 2.1, top - rise);
+          const W3 = (lx, ly, zz) => V(lx * C.cs - ly * C.sn, lx * C.sn + ly * C.cs, zz);
+          for (const r of C.rects) { const x0 = r.x0 - OH, x1 = r.x1 + OH, y0 = r.y0 - OH, y1 = r.y1 + OH, w = x1 - x0, d = y1 - y0, zE = eave - OH * Math.tan(pitch);
+            if (Math.min(r.x1 - r.x0, r.y1 - r.y0) < 1.2) { quad(roof, W3(x0, y0, zE), W3(x1, y0, zE), W3(x1, y1, zE), W3(x0, y1, zE)); continue }
+            const zR = zE + Math.min(w, d) / 2 * Math.tan(pitch);
+            if (w >= d) { const yc = (y0 + y1) / 2, a = x0 + d / 2, e = x1 - d / 2;
+              quad(roof, W3(x0, y0, zE), W3(x1, y0, zE), W3(e, yc, zR), W3(a, yc, zR)); quad(roof, W3(x1, y1, zE), W3(x0, y1, zE), W3(a, yc, zR), W3(e, yc, zR));
+              roof.push(W3(x1, y0, zE), W3(x1, y1, zE), W3(e, yc, zR), W3(x0, y1, zE), W3(x0, y0, zE), W3(a, yc, zR)) }
+            else { const xc = (x0 + x1) / 2, a = y0 + w / 2, e = y1 - w / 2;
+              quad(roof, W3(x1, y0, zE), W3(x1, y1, zE), W3(xc, e, zR), W3(xc, a, zR)); quad(roof, W3(x0, y1, zE), W3(x0, y0, zE), W3(xc, a, zR), W3(xc, e, zR));
+              roof.push(W3(x0, y0, zE), W3(x1, y0, zE), W3(xc, a, zR), W3(x1, y1, zE), W3(x0, y1, zE), W3(xc, e, zR)) } } }
+        else roof.push(...T.ShapeUtils.triangulateShape(f.map(p => new T.Vector2(...p)), []).flatMap(t => t.map(i => V(...f[i], top))));
+        // walls up to the eave, rendered; windows on every wall long enough for one (not on low sheds)
+        const walls = [], ccw = areaOf(f) > 0, tall = eave - zmax >= 2.3 && b.h >= 3.2;
+        f.forEach((a, i) => { const c = f[(i + 1) % f.length]; walls.push(V(...a, low), V(...c, low), V(...c, eave), V(...a, low), V(...c, eave), V(...a, eave));
+          const dx = c[0] - a[0], dy = c[1] - a[1], L = Math.hypot(dx, dy); if (!tall || L < 2.2) return;
+          const ux = dx / L, uy = dy / L, nx = ccw ? uy : -uy, ny = ccw ? -ux : ux, nwin = Math.max(1, Math.floor(L / 3.6)), ww = Math.min(1.6, L / nwin * 0.5), zg0 = Math.max(zg(...a), zg(...c));
+          const sill = zg0 + 1.0, head = Math.min(sill + 1.25, eave - 0.3); if (head - sill < 0.7) return;
+          for (let k = 0; k < nwin; k++) { const t = (k + 0.5) * L / nwin;
+            const P = (s, zz, off) => V(a[0] + ux * (t + s) + nx * off, a[1] + uy * (t + s) + ny * off, zz);
+            quad(frame, P(-ww / 2 - 0.07, sill - 0.07, 0.03), P(ww / 2 + 0.07, sill - 0.07, 0.03), P(ww / 2 + 0.07, head + 0.07, 0.03), P(-ww / 2 - 0.07, head + 0.07, 0.03));
+            quad(glass, P(-ww / 2, sill, 0.05), P(ww / 2, sill, 0.05), P(ww / 2, head, 0.05), P(-ww / 2, head, 0.05));
+            if (ww > 1.1) quad(frame, P(-0.025, sill, 0.06), P(0.025, sill, 0.06), P(0.025, head, 0.06), P(-0.025, head, 0.06)) } });   // mullion
+        const wm = new T.Mesh(uvs(geo(walls), SCALE.render), skin('render')); wm.material.color.set(TINT[(bi * 7 + 3) % TINT.length]); wm.material.emissive.set(0x4a4640); /* lifts the render out of the hemisphere light's green-brown */ wm.castShadow = wm.receiveShadow = true; bld.add(wm);
+        const rm = new T.Mesh(uvs(geo(roof), SCALE.roof), skin('roof')); rm.castShadow = rm.receiveShadow = true; if (!b.s) { rm.material.color.set(0xffffff); rm.material.emissive.set(0x555a60) } bld.add(rm) });
+      if (glass.length) { const gm = new T.Mesh(geo(glass), new T.MeshPhongMaterial({ color: 0x2f4a63, specular: 0xaab8c8, shininess: 90, side: T.DoubleSide })); bld.add(gm) }
+      if (frame.length) { const fm = new T.Mesh(geo(frame), new T.MeshLambertMaterial({ color: 0xf4f4f2, side: T.DoubleSide })); bld.add(fm) }
       // street trees found on the aerial
       const leaf = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), cols = ['#3f5f32', '#5d7c45', '#7b9457', '#94a86a'];
         for (let i = 0; i < 130; i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * 104, l = 13 + rnd() * 11; g.save(); g.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); g.rotate(rnd() * 6.28); g.fillStyle = cols[i % 4]; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -l * 0.55, l, 0); g.quadraticCurveTo(0, l * 0.55, -l, 0); g.fill(); g.restore() } return new T.CanvasTexture(c) })();
@@ -3893,7 +3968,8 @@ window.MelioraView3D = (() => {
     const bld = (G.buildings || []).filter(whole).map(b => { const f = open(b), m = G.bldMeta && G.bldMeta.get(b), c = f.reduce((a, p) => [a[0] + p[0] / f.length, a[1] + p[1] / f.length], [0, 0]);
       return { h: (m && m.height_m > 1.5) ? r2(m.height_m) : 3, s: G.RINGS.some(R => inRing(c, R)) ? 1 : 0, r: f.map(rel) } }).filter(b => b.r.length > 2);
     const xo = G.json ? (Object.values(G.json).find(v => v && v.existing_crossovers) || {}).existing_crossovers || [] : [];
-    const drives = xo.filter(c => c.from && c.to && c.centre && c.kerb_point).map(c => { const d = [c.kerb_point[0] - c.centre[0], c.kerb_point[1] - c.centre[1]];
+    const drives = xo.concat(G.xoNb || []).filter(c => c.from && c.to && c.centre && c.kerb_point).map(c => {   // v72.1: + the neighbours' confident crossovers, boundary to kerb only
+      const d = [c.kerb_point[0] - c.centre[0], c.kerb_point[1] - c.centre[1]];
       return [c.from, c.to, [c.to[0] + d[0], c.to[1] + d[1]], [c.from[0] + d[0], c.from[1] + d[1]]].map(rel) }).filter(q => q.every(inW));
     const names = [], seen = new Set();
     for (const t of (G.texts || [])) { if (t.layer !== 'V-ROAD_TEXT' || /EST\.|SEAL|BOK|UNFORMED|\d/.test(t.s) || seen.has(t.s)) continue; const p = rel(t.p); if (inW(p)) { seen.add(t.s); names.push([t.s, ...p]) } }
