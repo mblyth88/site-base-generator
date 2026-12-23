@@ -4,6 +4,9 @@ Single-file browser tool by Meliora Engineering: type a SEQ address and get a GI
 
 Live: https://mblyth88.github.io/site-base-generator/
 
+## 3D view
+After a run, **BUILD 3D VIEW** shows the existing site in 3D and can download it as a single HTML file (loads three.js from cdnjs, so it needs internet). Built from the same open data as the drawing: not a survey.
+
 ## Data in this repo
 `data/seqwater/` holds Seqwater's published "Network and Easement" data (trunk mains and easements), tiled for the tool. Seqwater provides it for general information and early planning or design purposes only; alignments are approximate and works near Seqwater assets need Seqwater's consent. Property addresses in the source data are not included. Refresh it when Seqwater publishes a new release.
 
