@@ -129,7 +129,7 @@
   </div>
 </main>
 <div id="v3d" class="hidden" style="position:fixed;inset:0;z-index:50;background:#0e1116;display:flex;flex-direction:column">
-  <div style="display:flex;gap:8px;padding:8px 10px;align-items:center"><span style="flex:1;font-weight:600">3D view - existing site (indicative)</span><button id="v3dsave" class="out">Download HTML</button><button id="v3dclose" class="out">Close</button></div>
+  <div style="display:flex;gap:8px;padding:8px 10px;align-items:center"><span style="flex:1;font-weight:600">3D view - existing site (indicative) <span style="font-weight:400;opacity:.75">&middot; coordinates GDA2020 / MGA Zone 56 (EPSG:7856) &middot; levels m AHD</span></span><button id="v3dsave" class="out">Download HTML</button><button id="v3dclose" class="out">Close</button></div>
   <iframe id="v3dframe" title="3D view of the site" style="flex:1;border:0;width:100%;background:#cfe2f1"></iframe>
 </div>
 <footer>Meliora Consulting Engineers &mdash; internal tool. Data: QLD Government, council and water authority open data. Indicative only &mdash; not for design. Verify by survey / BYDA.</footer>
@@ -3925,7 +3925,7 @@ window.MelioraView3D = (() => {
     el.addEventListener('wheel', e => { e.preventDefault(); rad = Math.min(R * 4, Math.max(8, rad * (1 + e.deltaY * 0.001))); view() }, { passive: false });
     function probe(e) { const rc = new T.Raycaster(); rc.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, cam);
       const h = rc.intersectObjects(ground.children)[0]; if (!h) return; const t = h.object.userData.list[h.faceIndex];
-      $('r').textContent = NAME[t.cls] + ' · grade ' + (t.grade < 0.001 ? 'flat' : '1:' + (1 / t.grade).toFixed(1)) + ' · RL ' + (h.point.y / world.scale.y + D.z0).toFixed(2) + ' m AHD (LiDAR)' }
+      $('r').textContent = NAME[t.cls] + ' · grade ' + (t.grade < 0.001 ? 'flat' : '1:' + (1 / t.grade).toFixed(1)) + ' · RL ' + (h.point.y / world.scale.y + D.z0).toFixed(2) + ' m AHD (LiDAR)' + (D.ox != null ? ' · E ' + (D.ox + h.point.x + W / 2).toFixed(2) + ' N ' + (D.oy + H / 2 - h.point.z).toFixed(2) + ' (MGA56)' : '') }
     function sync() { bld.visible = $('house').checked; lots.visible = tags.visible = $('lots').checked; cont.visible = $('cont').checked; serv.visible = $('serv').checked; build(); paint(); view() }
     for (const id of ['real', 'slope', 'house', 'lots', 'cont', 'serv']) $(id).onchange = sync;
     $('ve').oninput = () => { const k = +$('ve').value; world.scale.y = k; sprites.forEach(s => { s.scale.y = s.scale.x / 8 / k }); $('vev').textContent = k.toFixed(1) + '×'; view() };
@@ -3974,7 +3974,7 @@ window.MelioraView3D = (() => {
     const names = [], seen = new Set();
     for (const t of (G.texts || [])) { if (t.layer !== 'V-ROAD_TEXT' || /EST\.|SEAL|BOK|UNFORMED|\d/.test(t.s) || seen.has(t.s)) continue; const p = rel(t.p); if (inW(p)) { seen.add(t.s); names.push([t.s, ...p]) } }
     const S = G.sheet || {}, ohp = G.ohp || { poles: [], spans: [] };
-    return { nx, ny, step, z0, z,
+    return { nx, ny, step, z0, z, ox: X0, oy: Y0, crs: 'GDA2020 / MGA Zone 56 (EPSG:7856)',   // v72.1: model origin, so a click reads true MGA coordinates
       site: G.RINGS.map(r => r.map(rel)), lots: rings(/lot type/i).filter(bb).map(r => r.map(rel)), bdy: clip(rings(/lot type/i).filter(bb)), ease: clip(rings(/easement/i).filter(bb)),
       lok: clip(G.lok || []), bok: clip(G.bok || []), cl: clip(G.cl || []), bld, drives, names,
       trees: (G.trees || []).map(t => [...rel(t.c), t.r]).filter(inW),
@@ -3991,12 +3991,12 @@ window.MelioraView3D = (() => {
     const m = D.meta, end = '</scr' + 'ipt>';
     const checks = [['real', 'Realistic materials'], ['slope', 'Colour steep ground by grade'], ['house', 'Buildings and street trees'], ['lots', 'Boundaries and labels'], ['cont', 'Contours'], ['serv', 'Services']]
       .map(([id, t]) => '<label><input type="checkbox" id="' + id + '" checked> ' + t + '</label>').join('');
-    return '<!DOCTYPE html>\n<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(m.address) + ' - 3D existing site</title><style>' +
+    return '<!DOCTYPE html>\n<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(m.address) + ' - 3D existing site (GDA2020 MGA56, AHD)</title><style>' +
       'html,body{margin:0;height:100%;overflow:hidden;background:#dfe8ee;font:13px system-ui,sans-serif;color:#1d2730}canvas{display:block;touch-action:none}.box{position:absolute;background:rgba(255,255,255,.93);border-radius:8px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}' +
       '#p{top:10px;left:10px;width:225px;max-height:calc(100% - 100px);overflow:auto}#p b{font-size:14px}label{display:block;margin:4px 0}input[type=range]{width:100%}i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border-radius:2px}#r{left:10px;bottom:10px;right:10px;width:max-content;max-width:calc(100% - 44px)}button{margin:4px 4px 0 0}img{max-width:150px;max-height:44px;display:block;margin-bottom:6px}small{display:block;margin-top:8px}@media(max-width:600px){#p{width:165px;font-size:11px}}' +
-      '</style></head><body><div class="box" id="p">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<div>Meliora Engineering</div>') + '<b>' + esc(m.address) + '</b><br>' + esc([m.lotplan, m.lga].filter(Boolean).join(', ')) + '<br>Existing site. Desktop data, not a survey. Metres.' + checks +
+      '</style></head><body><div class="box" id="p">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<div>Meliora Engineering</div>') + '<b>' + esc(m.address) + '</b><br>' + esc([m.lotplan, m.lga].filter(Boolean).join(', ')) + '<br>Existing site. Desktop data, not a survey.<br><b style="font-size:12px">Coordinates: GDA2020 / MGA Zone 56 (EPSG:7856). Levels: metres AHD.</b>' + checks +
       '<label>Vertical exaggeration <span id="vev"></span><input type="range" id="ve" min="1" max="3" step="0.1" value="1"></label><button id="top">Plan view</button><button id="iso">3D view</button><div id="key"></div>' +
-      (m.missing ? '<small style="color:#a11;font-weight:bold">' + (+m.missing) + ' data layer(s) did not load on this run, so services or other features may be missing. Run it again before relying on this view.</small>' : '') + '<small>' + esc(m.flood) + '</small><small>' + (m.drain ? '' : 'No stormwater data came through for this area. ') + 'Kerbs, levels, buildings and services are approximate; roof shapes are not modelled. Confirm by survey and BYDA before design.</small><small>Indicative only, ' + esc(m.date) + '. Contains State of Queensland data (CC BY 4.0) and council / water authority open data.</small></div>' +
+      (m.missing ? '<small style="color:#a11;font-weight:bold">' + (+m.missing) + ' data layer(s) did not load on this run, so services or other features may be missing. Run it again before relying on this view.</small>' : '') + '<small>' + esc(m.flood) + '</small><small>' + (m.drain ? '' : 'No stormwater data came through for this area. ') + 'Kerbs, levels, buildings and services are approximate; roof shapes and windows are auto-generated, not surveyed. Confirm by survey and BYDA before design.</small><small>Indicative only, ' + esc(m.date) + '. Contains State of Queensland data (CC BY 4.0) and council / water authority open data.</small></div>' +
       '<div class="box" id="r">Drag to orbit, scroll or pinch to zoom. Pan: press the wheel and drag (or right-drag / two fingers). Click the ground for grade and level.</div>' +
       '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">' + end + '<script>(' + viewer.toString() + ')(' + JSON.stringify(D).replace(/</g, '\\u003c') + ')' + end + '</body></html>';
   }
