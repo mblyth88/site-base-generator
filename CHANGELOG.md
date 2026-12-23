@@ -1,5 +1,8 @@
 # Changelog
 
+## v72.1 · 24 Dec 2026
+- Small purple 3D house icon on the BUILD 3D VIEW button.
+
 ## v72 · 24 Dec 2026
 - New: BUILD 3D VIEW button. An interactive 3D model of the existing site from the run (LiDAR surface, contours, road, kerbs, crossovers, buildings, street trees, boundaries, services), downloadable as one HTML file. Indicative only.
 
