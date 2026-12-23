@@ -1,7 +1,7 @@
 # Changelog
 
 ## v72 · 24 Dec 2026
-- New: 3D VIEW (Meliora only, same passcode as JSON) button. An interactive 3D model of the existing site from the run (LiDAR surface, contours, road, kerbs, crossovers, buildings, street trees, boundaries, services), downloadable as one HTML file. Indicative only.
+- New: BUILD 3D VIEW button. An interactive 3D model of the existing site from the run (LiDAR surface, contours, road, kerbs, crossovers, buildings, street trees, boundaries, services), downloadable as one HTML file. Indicative only.
 
 ## v71.1 · 8 Dec 2026
 - Fix: the PDF / PNG sheet failed in the headless SITEBASE CLI since v66 ("document.getElementById is not a function" - the Align-to-lot lookup). Page lookups in the sheet code are now guarded; headless runs default to align on, or set G.sheetAlign.

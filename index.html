@@ -114,6 +114,7 @@
       <button id="pdf" class="out" disabled>PDF</button>
       <button id="png" class="out" disabled>PNG</button>
       <button id="chk1" class="out" disabled title="One A4 page for the site visit: plan around the site, desktop findings and an on-site checklist">SITE CHECK PDF</button>
+      <button id="view3d" class="out" disabled title="Interactive 3D view of the existing site, built from this run">BUILD 3D VIEW</button>
       <select id="dpi" style="width:auto;padding:9px 10px"><option value="200">200 dpi</option><option value="300" selected>300 dpi</option><option value="400">400 dpi</option></select>
       <span class="aerctl" title="Turn the plan so the lot's long edge runs along the page (only when the lot is skewed and it plots at the same or a larger scale). The north point turns with it."><input type="checkbox" id="align" checked><span>Align to lot</span></span>
       <span class="aerctl" title="Put the QLD aerial photo under the PDF / PNG linework"><input type="checkbox" id="aer"><span>Aerial</span></span>
@@ -121,10 +122,10 @@
       <span class="aerctl" title="Shade the council flood, overland flow and storm tide overlays on the PDF / PNG (darker = higher risk)"><input type="checkbox" id="flood"><span>Flood</span></span>
       <span class="aerctl" id="floodfadew" title="Flood overlay transparency - higher = paler shading"><span>Transparency</span><input type="range" id="floodfade" min="0" max="90" step="5" value="50" disabled><span id="floodfadev">50%</span></span>
       <div class="melonly"><div class="mhead"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Meliora only</div>
-        <div class="mbtns"><button id="json" class="lk" title="Meliora internal use" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>JSON</button><button id="dl" class="lk" title="Meliora internal use" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>DXF</button><button id="view3d" class="lk" disabled title="Meliora internal use - interactive 3D view of the existing site"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>3D VIEW</button></div>
+        <div class="mbtns"><button id="json" class="lk" title="Meliora internal use" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>JSON</button><button id="dl" class="lk" title="Meliora internal use" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>DXF</button></div>
         <div id="jsonpin" class="pin hidden"><input id="jsonpinin" type="password" inputmode="numeric" autocomplete="off" placeholder="Passcode" maxlength="12"><button id="jsonpinok" class="lk" type="button">OK</button><span id="jsonpinmsg" class="pinmsg"></span></div></div>
     </div>
-    <div class="hint"><b>3D VIEW</b> (Meliora only) &mdash; an orbit / zoom / pan model of the existing site from this run, which downloads as one HTML file to send on (needs internet to open). PDF / PNG &mdash; A3 review sheet with scale bar, north point, legend and disclaimer (the PDF linework is true vector). <b>SITE CHECK PDF</b> &mdash; one A4 page for the inspector: the plan around the site, the desktop findings and a tick-box checklist built from this run. Tick <b>Aerial</b> to put the QLD aerial photo underneath; <b>Transparency</b> fades it so the linework still reads. Tick <b>Flood</b> to shade the council flood / overland flow / storm tide overlays (own transparency slider); the flood check is in the feasibility box either way. The buttons unlock once a run has finished; if you refine with LiDAR, export after the rebuild.</div>
+    <div class="hint"><b>BUILD 3D VIEW</b> &mdash; an orbit / zoom / pan model of the existing site from this run, which downloads as one HTML file to send on (needs internet to open). PDF / PNG &mdash; A3 review sheet with scale bar, north point, legend and disclaimer (the PDF linework is true vector). <b>SITE CHECK PDF</b> &mdash; one A4 page for the inspector: the plan around the site, the desktop findings and a tick-box checklist built from this run. Tick <b>Aerial</b> to put the QLD aerial photo underneath; <b>Transparency</b> fades it so the linework still reads. Tick <b>Flood</b> to shade the council flood / overland flow / storm tide overlays (own transparency slider); the flood check is in the feasibility box either way. The buttons unlock once a run has finished; if you refine with LiDAR, export after the rebuild.</div>
   </div>
 </main>
 <div id="v3d" class="hidden" style="position:fixed;inset:0;z-index:50;background:#0e1116;display:flex;flex-direction:column">
@@ -3647,16 +3648,14 @@ const PIN_HASH = '82c67673da028bfb';
 const pinHash = s => { const f = t => { let x = 0x811c9dc5; for (const c of t) { x ^= c.charCodeAt(0); x = Math.imul(x, 0x01000193) >>> 0 } return x.toString(16).padStart(8, '0') }; return f('mce-sitebase|' + s) + f(s + '|mce-json') };
 let jsonUnlocked = false;
 const pinRow = $('jsonpin'), pinIn = $('jsonpinin'), pinMsg = $('jsonpinmsg');
-let pinThen = exportJSON;   // what the passcode was asked for
-const askPin = then => { if (!pinRow.classList.contains('hidden') && pinThen === then) return closePin(); pinThen = then; pinRow.classList.remove('hidden'); pinIn.focus() };
 const closePin = () => { pinRow.classList.add('hidden'); pinRow.classList.remove('bad'); pinIn.value = ''; pinMsg.textContent = '' };
-const tryPin = () => { if (pinHash(pinIn.value.trim()) === PIN_HASH) { jsonUnlocked = true; const go = pinThen; closePin(); go() }
+const tryPin = () => { if (pinHash(pinIn.value.trim()) === PIN_HASH) { jsonUnlocked = true; closePin(); exportJSON() }
   else { pinMsg.textContent = 'Incorrect'; pinRow.classList.remove('bad'); void pinRow.offsetWidth; pinRow.classList.add('bad'); pinIn.select() } };
 $('jsonpinok').addEventListener('click', tryPin);
 pinIn.addEventListener('keydown', e => { if (e.key === 'Enter') tryPin(); else if (e.key === 'Escape') closePin(); else pinMsg.textContent = '' });
 $('json').addEventListener('click', () => {
   if (!window.G || !G.json) return;
-  if (!jsonUnlocked) return askPin(exportJSON);
+  if (!jsonUnlocked) { if (pinRow.classList.contains('hidden')) { pinRow.classList.remove('hidden'); pinIn.focus() } else closePin(); return }
   exportJSON() });
 function exportJSON() {
   try { const n = jsonName(); const bytes = MelioraJSONDownload(n); const E = G.json.existing;
@@ -3935,7 +3934,7 @@ function open3D() {
     $('v3dframe').srcdoc = v3dHtml; $('v3d').classList.remove('hidden'); log('Built the 3D view (existing site, indicative).', 'ok') }
   catch (e) { console.error(e); log('Could not build the 3D view: ' + ((e && e.message) || e), 'err'); setStatus('Could not build the 3D view - see progress log.', 'err') }
 }
-$('view3d').addEventListener('click', () => { if (!jsonUnlocked) return askPin(open3D); open3D() });
+$('view3d').addEventListener('click', open3D);
 $('v3dsave').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([v3dHtml], { type: 'text/html' })); a.download = v3dName; document.body.appendChild(a); a.click(); a.remove(); log('Saved 3D view: <b>' + v3dName + '</b>', 'ok') });
 $('v3dclose').addEventListener('click', () => { $('v3d').classList.add('hidden'); $('v3dframe').srcdoc = '' });
 
